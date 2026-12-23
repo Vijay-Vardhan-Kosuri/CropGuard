@@ -30,7 +30,9 @@ class YieldPredictionInputSerializer(serializers.ModelSerializer):
 
     def validate_crop_name(self, value):
         if value not in SUPPORTED_CROPS:
-            raise serializers.ValidationError(f"Unsupported crop '{value}'. Supported: {', '.join(SUPPORTED_CROPS)}")
+            raise serializers.ValidationError(
+                f"Unsupported crop '{value}'. Supported: {', '.join(SUPPORTED_CROPS)}"
+            )
         return value
 
     def validate_area_hectares(self, value):

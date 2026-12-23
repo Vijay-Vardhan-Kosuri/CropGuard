@@ -119,7 +119,11 @@ class AssignRoleView(APIView):
             action="rbac.role_assigned" if is_active else "rbac.role_revoked",
             resource_type="UserRoleAssignment",
             resource_id=str(assignment.id),
-            details={"target_user": target_user.email, "role": role.code, "is_active": bool(is_active)},
+            details={
+                "target_user": target_user.email,
+                "role": role.code,
+                "is_active": bool(is_active),
+            },
             request=request,
         )
         return Response(UserRoleAssignmentSerializer(assignment).data)

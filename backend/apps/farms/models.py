@@ -153,7 +153,9 @@ class CropCycle(SoftDeleteModel):
     growth_stage = models.CharField(
         max_length=24, choices=GROWTH_STAGE_CHOICES, default="germination"
     )
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="active", db_index=True)
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, default="active", db_index=True
+    )
     expected_yield_kg = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     actual_yield_kg = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     notes = models.TextField(blank=True, default="")
@@ -212,7 +214,10 @@ class FieldInspection(TimeStampedModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     field = models.ForeignKey(Field, on_delete=models.CASCADE, related_name="inspections")
     inspector = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="field_inspections"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="field_inspections",
     )
     inspection_date = models.DateField(db_index=True)
     crop_health_status = models.CharField(max_length=24, choices=HEALTH_CHOICES, default="good")

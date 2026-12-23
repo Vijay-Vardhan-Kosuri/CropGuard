@@ -6,12 +6,14 @@ from django.conf import settings
 from django.core.cache import cache
 from django.utils import timezone
 
-from .models import WeatherAlert, WeatherRecord
+from .models import WeatherRecord
 
 logger = logging.getLogger("cropguard.weather")
 
 
-def fetch_current_weather(location: str, lat: float | None = None, lon: float | None = None) -> dict:
+def fetch_current_weather(
+    location: str, lat: float | None = None, lon: float | None = None
+) -> dict:
     """
     Fetch current weather from OpenWeatherMap if configured, with caching,
     API failure handling, and explicit stale-data detection.
@@ -63,7 +65,9 @@ def fetch_current_weather(location: str, lat: float | None = None, lon: float | 
             logger.warning("OpenWeatherMap API failed for %s: %s", location_key, exc)
 
     # Fallback to latest stored record in DB if available (marked stale if older than threshold)
-    latest = WeatherRecord.objects.filter(location_name__icontains=location_key.split(",")[0]).first()
+    latest = WeatherRecord.objects.filter(
+        location_name__icontains=location_key.split(",")[0]
+    ).first()
     if latest:
         return _serialize_weather_record(
             latest,
@@ -99,7 +103,9 @@ def fetch_current_weather(location: str, lat: float | None = None, lon: float | 
                 is_live_api=True,
                 fetched_at=timezone.now(),
             )
-            payload = _serialize_weather_record(record, stale_threshold, api_status="live_open_meteo")
+            payload = _serialize_weather_record(
+                record, stale_threshold, api_status="live_open_meteo"
+            )
             cache.set(cache_key, payload, ttl)
             return payload
         except Exception as exc:
@@ -123,7 +129,9 @@ def fetch_current_weather(location: str, lat: float | None = None, lon: float | 
     }
 
 
-def _serialize_weather_record(record: WeatherRecord, stale_threshold_seconds: int, api_status: str) -> dict:
+def _serialize_weather_record(
+    record: WeatherRecord, stale_threshold_seconds: int, api_status: str
+) -> dict:
     age_seconds = (timezone.now() - record.fetched_at).total_seconds()
     is_stale = (not record.is_live_api) or (age_seconds > stale_threshold_seconds)
     return {
@@ -157,7 +165,9 @@ def generate_forecast(weather: dict, days: int = 5) -> list[dict]:
         dt = now + timedelta(days=i + 1)
         temp = round(base_t + offsets[i % len(offsets)], 1)
         hum = round(min(98.0, max(25.0, base_h + (i % 3 - 1) * 5.0)), 1)
-        rain_prob = round(min(95.0, max(5.0, (weather.get("rainfall_probability_pct", 20.0) + (i * 7) % 35))), 1)
+        rain_prob = round(
+            min(95.0, max(5.0, (weather.get("rainfall_probability_pct", 20.0) + (i * 7) % 35))), 1
+        )
         forecast.append(
             {
                 "date": dt.isoformat(),
@@ -166,7 +176,9 @@ def generate_forecast(weather: dict, days: int = 5) -> list[dict]:
                 "humidity_pct": hum,
                 "rainfall_mm": round(base_r * 0.8 if rain_prob > 50 else 0.0, 1),
                 "rainfall_probability_pct": rain_prob,
-                "condition": "Rain Likely" if rain_prob > 60 else ("Humid" if hum > 75 else "Clear / Mild"),
+                "condition": "Rain Likely"
+                if rain_prob > 60
+                else ("Humid" if hum > 75 else "Clear / Mild"),
             }
         )
     return forecast

@@ -54,8 +54,12 @@ def train_yield_model(artifacts_dir: Path | None = None, version: str = "1.0.0")
 
     candidates = {
         "LinearRegression": LinearRegression(),
-        "RandomForestRegressor": RandomForestRegressor(n_estimators=120, max_depth=16, random_state=42, n_jobs=-1),
-        "GradientBoostingRegressor": GradientBoostingRegressor(n_estimators=140, max_depth=5, random_state=42),
+        "RandomForestRegressor": RandomForestRegressor(
+            n_estimators=120, max_depth=16, random_state=42, n_jobs=-1
+        ),
+        "GradientBoostingRegressor": GradientBoostingRegressor(
+            n_estimators=140, max_depth=5, random_state=42
+        ),
     }
 
     eval_results = {}

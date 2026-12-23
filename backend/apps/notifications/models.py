@@ -25,7 +25,9 @@ class Notification(TimeStampedModel):
     )
     title = models.CharField(max_length=200)
     message = models.TextField()
-    category = models.CharField(max_length=32, choices=CATEGORY_CHOICES, default="disease_alert", db_index=True)
+    category = models.CharField(
+        max_length=32, choices=CATEGORY_CHOICES, default="disease_alert", db_index=True
+    )
     is_read = models.BooleanField(default=False, db_index=True)
     read_at = models.DateTimeField(null=True, blank=True)
     related_resource_id = models.CharField(max_length=120, blank=True, default="")

@@ -1,6 +1,5 @@
-from rest_framework import permissions, status, viewsets
+from rest_framework import permissions, viewsets
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.response import Response
 
 from apps.audit.services import log_audit_event
 from apps.rbac.permissions import HasRBACPermission, IsOwnerOrPrivileged
@@ -28,11 +27,7 @@ from .serializers import (
 
 
 def _can_view_all_farms(user):
-    return (
-        user.is_superuser
-        or user.has_role("super_admin")
-        or user.has_perm_code("farms.view_all")
-    )
+    return user.is_superuser or user.has_role("super_admin") or user.has_perm_code("farms.view_all")
 
 
 class FarmViewSet(viewsets.ModelViewSet):

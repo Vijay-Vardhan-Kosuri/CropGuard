@@ -24,7 +24,11 @@ def assess_plant_relevance(arr: np.ndarray) -> tuple[bool, str, dict]:
     r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
     std_all = float(np.std(arr))
     if std_all < 0.025:
-        return False, "Image has insufficient visual variance (blank or solid color).", {"std": std_all}
+        return (
+            False,
+            "Image has insufficient visual variance (blank or solid color).",
+            {"std": std_all},
+        )
 
     # Excess Green Index (ExG = 2G - R - B) and earthy/yellow-brown leaf pixels
     exg = 2.0 * g - r - b
@@ -39,10 +43,14 @@ def assess_plant_relevance(arr: np.ndarray) -> tuple[bool, str, dict]:
             {"vegetation_score": round(vegetation_score, 4), "green_ratio": round(green_ratio, 4)},
         )
 
-    return True, "Valid plant image", {
-        "vegetation_score": round(vegetation_score, 4),
-        "green_ratio": round(green_ratio, 4),
-    }
+    return (
+        True,
+        "Valid plant image",
+        {
+            "vegetation_score": round(vegetation_score, 4),
+            "green_ratio": round(green_ratio, 4),
+        },
+    )
 
 
 def extract_image_features(arr: np.ndarray) -> tuple[np.ndarray, dict]:
@@ -59,8 +67,12 @@ def extract_image_features(arr: np.ndarray) -> tuple[np.ndarray, dict]:
 
     green_ratio = float(np.mean((g > r * 1.05) & (g > b * 1.05)))
     chlorosis_ratio = float(np.mean((r > 0.45) & (g > 0.40) & (b < 0.30)))  # yellowing
-    necrosis_ratio = float(np.mean((r > 0.25) & (r < 0.60) & (g < 0.35) & (b < 0.25)))  # brown/dark spots
-    mildew_white_ratio = float(np.mean((r > 0.72) & (g > 0.72) & (b > 0.70)))  # powdery/white patches
+    necrosis_ratio = float(
+        np.mean((r > 0.25) & (r < 0.60) & (g < 0.35) & (b < 0.25))
+    )  # brown/dark spots
+    mildew_white_ratio = float(
+        np.mean((r > 0.72) & (g > 0.72) & (b > 0.70))
+    )  # powdery/white patches
     rust_orange_ratio = float(np.mean((r > 0.55) & (g > 0.22) & (g < 0.48) & (b < 0.22)))
 
     # Spatial gradient / texture energy
@@ -112,7 +124,9 @@ def extract_image_features(arr: np.ndarray) -> tuple[np.ndarray, dict]:
         dtype=np.float32,
     )
 
-    lesion_ratio = min(1.0, chlorosis_ratio + necrosis_ratio + rust_orange_ratio + 0.5 * mildew_white_ratio)
+    lesion_ratio = min(
+        1.0, chlorosis_ratio + necrosis_ratio + rust_orange_ratio + 0.5 * mildew_white_ratio
+    )
     diagnostics = {
         "green_ratio": round(green_ratio, 4),
         "chlorosis_ratio": round(chlorosis_ratio, 4),

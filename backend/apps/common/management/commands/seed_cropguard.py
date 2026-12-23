@@ -33,14 +33,70 @@ class Command(BaseCommand):
 
         # 1. Demo users for all 8 roles
         demo_users = [
-            ("superadmin@cropguard.local", "CropGuard!2026", "Dr. Aarav Mehta", "super_admin", "Pune,IN", True),
-            ("admin@cropguard.local", "CropGuard!2026", "Priya Sharma", "admin", "Nagpur,IN", False),
-            ("expert@cropguard.local", "CropGuard!2026", "Dr. Kavita Rao", "agricultural_expert", "Nashik,IN", False),
-            ("farmer@cropguard.local", "CropGuard!2026", "Ramesh Patil", "farmer", "Pune,IN", False),
-            ("officer@cropguard.local", "CropGuard!2026", "Suresh Deshmukh", "field_officer", "Satara,IN", False),
-            ("researcher@cropguard.local", "CropGuard!2026", "Dr. Vikram Joshi", "research_analyst", "Bengaluru,IN", False),
-            ("analyst@cropguard.local", "CropGuard!2026", "Neha Kulkarni", "data_analyst", "Hyderabad,IN", False),
-            ("auditor@cropguard.local", "CropGuard!2026", "Anil Verma", "read_only_auditor", "Delhi,IN", False),
+            (
+                "superadmin@cropguard.local",
+                "CropGuard!2026",
+                "Dr. Aarav Mehta",
+                "super_admin",
+                "Pune,IN",
+                True,
+            ),
+            (
+                "admin@cropguard.local",
+                "CropGuard!2026",
+                "Priya Sharma",
+                "admin",
+                "Nagpur,IN",
+                False,
+            ),
+            (
+                "expert@cropguard.local",
+                "CropGuard!2026",
+                "Dr. Kavita Rao",
+                "agricultural_expert",
+                "Nashik,IN",
+                False,
+            ),
+            (
+                "farmer@cropguard.local",
+                "CropGuard!2026",
+                "Ramesh Patil",
+                "farmer",
+                "Pune,IN",
+                False,
+            ),
+            (
+                "officer@cropguard.local",
+                "CropGuard!2026",
+                "Suresh Deshmukh",
+                "field_officer",
+                "Satara,IN",
+                False,
+            ),
+            (
+                "researcher@cropguard.local",
+                "CropGuard!2026",
+                "Dr. Vikram Joshi",
+                "research_analyst",
+                "Bengaluru,IN",
+                False,
+            ),
+            (
+                "analyst@cropguard.local",
+                "CropGuard!2026",
+                "Neha Kulkarni",
+                "data_analyst",
+                "Hyderabad,IN",
+                False,
+            ),
+            (
+                "auditor@cropguard.local",
+                "CropGuard!2026",
+                "Anil Verma",
+                "read_only_auditor",
+                "Delhi,IN",
+                False,
+            ),
         ]
 
         user_map = {}
@@ -367,7 +423,10 @@ class Command(BaseCommand):
 
         SystemSetting.objects.get_or_create(
             key="ml_confidence_threshold",
-            defaults={"value": {"threshold": 0.55}, "description": "Minimum confidence before flagging Uncertain"},
+            defaults={
+                "value": {"threshold": 0.55},
+                "description": "Minimum confidence before flagging Uncertain",
+            },
         )
 
         self.stdout.write(self.style.SUCCESS("CropGuard database seeded successfully!"))

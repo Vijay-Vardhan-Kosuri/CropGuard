@@ -109,7 +109,9 @@ class CropCycleSerializer(serializers.ModelSerializer):
         )
         if sowing and expected and expected < sowing:
             raise serializers.ValidationError(
-                {"expected_harvest_date": "Expected harvest date cannot be earlier than sowing date."}
+                {
+                    "expected_harvest_date": "Expected harvest date cannot be earlier than sowing date."
+                }
             )
         return attrs
 

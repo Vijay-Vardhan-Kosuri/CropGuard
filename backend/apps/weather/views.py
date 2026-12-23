@@ -29,7 +29,16 @@ class WeatherRecordSerializer(serializers.ModelSerializer):
 class WeatherAlertSerializer(serializers.ModelSerializer):
     class Meta:
         model = WeatherAlert
-        fields = ["id", "location_name", "alert_type", "severity", "crop_name", "title", "message", "created_at"]
+        fields = [
+            "id",
+            "location_name",
+            "alert_type",
+            "severity",
+            "crop_name",
+            "title",
+            "message",
+            "created_at",
+        ]
 
 
 class CurrentWeatherView(APIView):
@@ -37,7 +46,9 @@ class CurrentWeatherView(APIView):
     required_permission = "weather.view"
 
     def get(self, request):
-        location = request.query_params.get("location") or request.user.preferred_location or "Pune,IN"
+        location = (
+            request.query_params.get("location") or request.user.preferred_location or "Pune,IN"
+        )
         lat = request.query_params.get("lat")
         lon = request.query_params.get("lon")
         crop_name = request.query_params.get("crop", "")
@@ -48,7 +59,9 @@ class CurrentWeatherView(APIView):
             lat=float(lat) if lat else None,
             lon=float(lon) if lon else None,
         )
-        advisories = generate_weather_advisories(weather, crop_name=crop_name, growth_stage=growth_stage)
+        advisories = generate_weather_advisories(
+            weather, crop_name=crop_name, growth_stage=growth_stage
+        )
         return Response({"weather": weather, "advisories": advisories})
 
 
@@ -57,11 +70,19 @@ class WeatherForecastView(APIView):
     required_permission = "weather.view"
 
     def get(self, request):
-        location = request.query_params.get("location") or request.user.preferred_location or "Pune,IN"
+        location = (
+            request.query_params.get("location") or request.user.preferred_location or "Pune,IN"
+        )
         days = min(7, max(1, int(request.query_params.get("days", 5))))
         weather = fetch_current_weather(location)
         forecast = generate_forecast(weather, days=days)
-        return Response({"location_name": weather["location_name"], "is_stale": weather["is_stale"], "forecast": forecast})
+        return Response(
+            {
+                "location_name": weather["location_name"],
+                "is_stale": weather["is_stale"],
+                "forecast": forecast,
+            }
+        )
 
 
 class WeatherAlertsView(APIView):
@@ -69,7 +90,9 @@ class WeatherAlertsView(APIView):
     required_permission = "weather.view"
 
     def get(self, request):
-        location = request.query_params.get("location") or request.user.preferred_location or "Pune,IN"
+        location = (
+            request.query_params.get("location") or request.user.preferred_location or "Pune,IN"
+        )
         crop_name = request.query_params.get("crop", "")
         weather = fetch_current_weather(location)
         advisories = generate_weather_advisories(weather, crop_name=crop_name)

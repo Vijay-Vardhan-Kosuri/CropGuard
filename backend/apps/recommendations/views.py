@@ -1,4 +1,4 @@
-from rest_framework import permissions, status, viewsets
+from rest_framework import permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -44,7 +44,9 @@ class PreventiveRecommendationViewSet(viewsets.ModelViewSet):
     search_fields = ["crop_name", "disease_name", "summary"]
 
     def get_queryset(self):
-        qs = PreventiveRecommendation.objects.select_related("knowledge_entry", "approved_by", "user")
+        qs = PreventiveRecommendation.objects.select_related(
+            "knowledge_entry", "approved_by", "user"
+        )
         user = self.request.user
         if (
             user.is_superuser

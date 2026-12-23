@@ -72,9 +72,7 @@ class UserRoleAssignment(TimeStampedModel):
         on_delete=models.CASCADE,
         related_name="role_assignments",
     )
-    role = models.ForeignKey(
-        Role, on_delete=models.CASCADE, related_name="user_assignments"
-    )
+    role = models.ForeignKey(Role, on_delete=models.CASCADE, related_name="user_assignments")
     assigned_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

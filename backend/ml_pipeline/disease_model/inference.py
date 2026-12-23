@@ -16,7 +16,9 @@ from ml_pipeline.preprocessing.image_processor import (
 
 
 def _artifacts_dir() -> Path:
-    return Path(getattr(settings, "ML_ARTIFACTS_DIR", Path(__file__).resolve().parent.parent / "artifacts"))
+    return Path(
+        getattr(settings, "ML_ARTIFACTS_DIR", Path(__file__).resolve().parent.parent / "artifacts")
+    )
 
 
 def get_disease_model_metadata() -> dict | None:
@@ -126,7 +128,9 @@ def predict_disease(
         "predicted_label": "Unknown / Uncertain" if is_uncertain else predicted_label,
         "raw_top_label": predicted_label,
         "crop": info.get("crop", crop_name or "Unknown"),
-        "disease_name": "Uncertain Diagnosis" if is_uncertain else info.get("disease", predicted_label),
+        "disease_name": "Uncertain Diagnosis"
+        if is_uncertain
+        else info.get("disease", predicted_label),
         "is_healthy": is_healthy if not is_uncertain else False,
         "is_uncertain": is_uncertain,
         "confidence": round(confidence, 4),

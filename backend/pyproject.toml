@@ -5,7 +5,7 @@ exclude = ["migrations", "ml_pipeline/artifacts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "B", "S"]
-ignore = ["S101", "S105", "S106", "B008"]
+ignore = ["S101", "S105", "S106", "B008", "E501", "S110"]
 
 [tool.coverage.run]
 source = ["apps", "ml_pipeline"]

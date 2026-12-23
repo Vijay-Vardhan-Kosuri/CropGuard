@@ -57,9 +57,16 @@ class AnalyzeDiseaseView(APIView):
         field_obj = None
         if field_id:
             field_obj = get_object_or_404(Field, id=field_id)
-            if field_obj.farm.owner != request.user and not request.user.has_perm_code("farms.view_all"):
+            if field_obj.farm.owner != request.user and not request.user.has_perm_code(
+                "farms.view_all"
+            ):
                 return Response(
-                    {"error": {"code": "forbidden", "message": "Cannot link image to another user's field."}},
+                    {
+                        "error": {
+                            "code": "forbidden",
+                            "message": "Cannot link image to another user's field.",
+                        }
+                    },
                     status=status.HTTP_403_FORBIDDEN,
                 )
 
@@ -173,9 +180,15 @@ class DiseasePredictionHistoryView(generics.ListAPIView):
     search_fields = ["crop_name", "disease_name", "predicted_label"]
 
     def get_queryset(self):
-        qs = DiseasePrediction.objects.select_related("crop_image", "user").prefetch_related("expert_reviews")
+        qs = DiseasePrediction.objects.select_related("crop_image", "user").prefetch_related(
+            "expert_reviews"
+        )
         user = self.request.user
-        if user.is_superuser or user.has_role("super_admin") or user.has_perm_code("disease.view_all"):
+        if (
+            user.is_superuser
+            or user.has_role("super_admin")
+            or user.has_perm_code("disease.view_all")
+        ):
             return qs
         return qs.filter(user=user)
 
@@ -185,7 +198,9 @@ class DiseasePredictionDetailView(generics.RetrieveAPIView):
     permission_classes = [permissions.IsAuthenticated, HasRBACPermission, IsOwnerOrPrivileged]
     required_permission = ["disease.view_own", "disease.view_all"]
     view_all_permission = "disease.view_all"
-    queryset = DiseasePrediction.objects.select_related("crop_image", "user").prefetch_related("expert_reviews")
+    queryset = DiseasePrediction.objects.select_related("crop_image", "user").prefetch_related(
+        "expert_reviews"
+    )
 
 
 class ExpertReviewCreateView(APIView):
@@ -218,7 +233,10 @@ class ExpertReviewCreateView(APIView):
             action="disease.expert_reviewed",
             resource_type="DiseasePrediction",
             resource_id=str(prediction.id),
-            details={"is_ai_correct": review.is_ai_correct, "confirmed": review.confirmed_disease_name},
+            details={
+                "is_ai_correct": review.is_ai_correct,
+                "confirmed": review.confirmed_disease_name,
+            },
             request=request,
         )
         return Response(ExpertReviewSerializer(review).data, status=status.HTTP_201_CREATED)
@@ -255,7 +273,9 @@ class DiseaseReportPDFView(APIView):
 
         buffer.seek(0)
         response = HttpResponse(buffer.getvalue(), content_type="application/pdf")
-        response["Content-Disposition"] = f'attachment; filename="cropguard-diagnosis-{prediction.id}.pdf"'
+        response["Content-Disposition"] = (
+            f'attachment; filename="cropguard-diagnosis-{prediction.id}.pdf"'
+        )
         return response
 
 

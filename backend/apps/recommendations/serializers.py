@@ -28,7 +28,9 @@ class DiseaseKnowledgeBaseSerializer(serializers.ModelSerializer):
 
 
 class PreventiveRecommendationSerializer(serializers.ModelSerializer):
-    approved_by_name = serializers.CharField(source="approved_by.full_name", read_only=True, default="")
+    approved_by_name = serializers.CharField(
+        source="approved_by.full_name", read_only=True, default=""
+    )
     knowledge_detail = DiseaseKnowledgeBaseSerializer(source="knowledge_entry", read_only=True)
 
     class Meta:

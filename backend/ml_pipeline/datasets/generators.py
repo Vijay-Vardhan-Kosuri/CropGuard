@@ -15,7 +15,7 @@ def generate_disease_feature_dataset(samples_per_class: int = 80, seed: int = 42
     X_rows = []
     y_rows = []
 
-    for idx, cls_info in enumerate(DISEASE_CLASSES):
+    for cls_info in DISEASE_CLASSES:
         crop = cls_info["crop"]
         crop_idx = SUPPORTED_CROPS.index(crop)
         is_healthy = cls_info["is_healthy"]
@@ -159,7 +159,9 @@ def generate_yield_dataset(n_samples: int = 2400, seed: int = 42) -> pd.DataFram
         rain_eff = np.exp(-((rainfall - rain_opt) ** 2) / (2 * 520.0**2))
         temp_eff = np.exp(-((temp - 26.0) ** 2) / (2 * 8.5**2))
         ph_eff = np.exp(-((ph - 6.6) ** 2) / (2 * 1.4**2))
-        nutrient_eff = 0.78 + 0.25 * min(1.2, (nitrogen / 120.0 + phosphorus / 60.0 + potassium / 100.0) / 3.0)
+        nutrient_eff = 0.78 + 0.25 * min(
+            1.2, (nitrogen / 120.0 + phosphorus / 60.0 + potassium / 100.0) / 3.0
+        )
         fert_eff = 0.85 + 0.20 * min(1.2, fertilizer / 160.0)
 
         yield_kg_ha = (

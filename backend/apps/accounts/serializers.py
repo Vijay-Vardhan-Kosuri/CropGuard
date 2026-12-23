@@ -115,9 +115,13 @@ class ChangePasswordSerializer(serializers.Serializer):
     def validate(self, attrs):
         user = self.context["request"].user
         if not user.check_password(attrs["current_password"]):
-            raise serializers.ValidationError({"current_password": "Current password is incorrect."})
+            raise serializers.ValidationError(
+                {"current_password": "Current password is incorrect."}
+            )
         if attrs["new_password"] != attrs["new_password_confirm"]:
-            raise serializers.ValidationError({"new_password_confirm": "New passwords do not match."})
+            raise serializers.ValidationError(
+                {"new_password_confirm": "New passwords do not match."}
+            )
         validate_password(attrs["new_password"], user=user)
         return attrs
 
@@ -158,10 +162,26 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
 class LoginHistorySerializer(serializers.ModelSerializer):
     class Meta:
         model = LoginHistory
-        fields = ["id", "email_attempted", "ip_address", "user_agent", "success", "failure_reason", "created_at"]
+        fields = [
+            "id",
+            "email_attempted",
+            "ip_address",
+            "user_agent",
+            "success",
+            "failure_reason",
+            "created_at",
+        ]
 
 
 class UserSessionSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserSession
-        fields = ["id", "ip_address", "user_agent", "is_active", "last_activity_at", "revoked_at", "created_at"]
+        fields = [
+            "id",
+            "ip_address",
+            "user_agent",
+            "is_active",
+            "last_activity_at",
+            "revoked_at",
+            "created_at",
+        ]

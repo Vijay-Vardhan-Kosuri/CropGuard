@@ -9,7 +9,9 @@ from ml_pipeline.yield_model.inference import get_yield_model_metadata
 
 
 def get_registry_status() -> dict:
-    art_dir = Path(getattr(settings, "ML_ARTIFACTS_DIR", Path(__file__).resolve().parent / "artifacts"))
+    art_dir = Path(
+        getattr(settings, "ML_ARTIFACTS_DIR", Path(__file__).resolve().parent / "artifacts")
+    )
     disease_exists = (art_dir / "disease_classifier.joblib").exists()
     yield_exists = (art_dir / "yield_regressor.joblib").exists()
 

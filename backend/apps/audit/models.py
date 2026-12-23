@@ -27,7 +27,9 @@ class AuditLog(TimeStampedModel):
     action = models.CharField(max_length=120, db_index=True)
     resource_type = models.CharField(max_length=80, db_index=True)
     resource_id = models.CharField(max_length=120, blank=True, default="")
-    severity = models.CharField(max_length=16, choices=SEVERITY_CHOICES, default="info", db_index=True)
+    severity = models.CharField(
+        max_length=16, choices=SEVERITY_CHOICES, default="info", db_index=True
+    )
     ip_address = models.GenericIPAddressField(null=True, blank=True)
     user_agent = models.CharField(max_length=512, blank=True, default="")
     details = models.JSONField(default=dict, blank=True)

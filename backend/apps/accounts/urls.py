@@ -24,7 +24,11 @@ urlpatterns = [
     path("auth/logout/", LogoutView.as_view(), name="auth-logout"),
     path("auth/verify-email/", EmailVerifyView.as_view(), name="auth-verify-email"),
     path("auth/password-reset/", PasswordResetRequestView.as_view(), name="auth-password-reset"),
-    path("auth/password-reset/confirm/", PasswordResetConfirmView.as_view(), name="auth-password-reset-confirm"),
+    path(
+        "auth/password-reset/confirm/",
+        PasswordResetConfirmView.as_view(),
+        name="auth-password-reset-confirm",
+    ),
     path("auth/change-password/", ChangePasswordView.as_view(), name="auth-change-password"),
     path("auth/profile/", ProfileView.as_view(), name="auth-profile"),
     path("auth/login-history/", LoginHistoryListView.as_view(), name="auth-login-history"),

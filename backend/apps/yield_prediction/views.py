@@ -75,7 +75,10 @@ class PredictYieldView(APIView):
             action="yield.predicted",
             resource_type="YieldPrediction",
             resource_id=str(prediction.id),
-            details={"crop": prediction.crop_name, "yield_kg_ha": prediction.predicted_yield_kg_per_hectare},
+            details={
+                "crop": prediction.crop_name,
+                "yield_kg_ha": prediction.predicted_yield_kg_per_hectare,
+            },
             request=request,
         )
         return Response(YieldPredictionSerializer(prediction).data, status=status.HTTP_201_CREATED)
@@ -91,7 +94,11 @@ class YieldPredictionHistoryView(generics.ListAPIView):
     def get_queryset(self):
         qs = YieldPrediction.objects.select_related("input_record", "user")
         user = self.request.user
-        if user.is_superuser or user.has_role("super_admin") or user.has_perm_code("yield.view_all"):
+        if (
+            user.is_superuser
+            or user.has_role("super_admin")
+            or user.has_perm_code("yield.view_all")
+        ):
             return qs
         return qs.filter(user=user)
 

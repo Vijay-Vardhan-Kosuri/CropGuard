@@ -98,7 +98,13 @@ class LoginView(APIView):
                 severity="warning",
             )
             return Response(
-                {"error": {"code": "invalid_credentials", "message": "Invalid email or password.", "details": serializer.errors}},
+                {
+                    "error": {
+                        "code": "invalid_credentials",
+                        "message": "Invalid email or password.",
+                        "details": serializer.errors,
+                    }
+                },
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 
@@ -355,7 +361,12 @@ class AdminUserViewSet(viewsets.ModelViewSet):
         target = self.get_object()
         if target.is_superuser and not request.user.is_superuser:
             return Response(
-                {"error": {"code": "forbidden", "message": "Only Super Admin can modify Super Admin accounts."}},
+                {
+                    "error": {
+                        "code": "forbidden",
+                        "message": "Only Super Admin can modify Super Admin accounts.",
+                    }
+                },
                 status=status.HTTP_403_FORBIDDEN,
             )
         target.is_active = True
@@ -374,14 +385,24 @@ class AdminUserViewSet(viewsets.ModelViewSet):
         target = self.get_object()
         if target.id == request.user.id:
             return Response(
-                {"error": {"code": "invalid_action", "message": "You cannot deactivate your own account."}},
+                {
+                    "error": {
+                        "code": "invalid_action",
+                        "message": "You cannot deactivate your own account.",
+                    }
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if (target.is_superuser or target.has_role("super_admin")) and not (
             request.user.is_superuser or request.user.has_role("super_admin")
         ):
             return Response(
-                {"error": {"code": "forbidden", "message": "Only Super Admin can deactivate Super Admin accounts."}},
+                {
+                    "error": {
+                        "code": "forbidden",
+                        "message": "Only Super Admin can deactivate Super Admin accounts.",
+                    }
+                },
                 status=status.HTTP_403_FORBIDDEN,
             )
         target.is_active = False

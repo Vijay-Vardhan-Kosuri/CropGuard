@@ -44,9 +44,21 @@ class DashboardView(APIView):
         )
 
         farms_qs = Farm.objects.all() if is_global else Farm.objects.filter(owner=user)
-        cycles_qs = CropCycle.objects.all() if is_global else CropCycle.objects.filter(field__farm__owner=user)
-        disease_qs = DiseasePrediction.objects.all() if is_global else DiseasePrediction.objects.filter(user=user)
-        yield_qs = YieldPrediction.objects.all() if is_global else YieldPrediction.objects.filter(user=user)
+        cycles_qs = (
+            CropCycle.objects.all()
+            if is_global
+            else CropCycle.objects.filter(field__farm__owner=user)
+        )
+        disease_qs = (
+            DiseasePrediction.objects.all()
+            if is_global
+            else DiseasePrediction.objects.filter(user=user)
+        )
+        yield_qs = (
+            YieldPrediction.objects.all()
+            if is_global
+            else YieldPrediction.objects.filter(user=user)
+        )
         rec_qs = (
             PreventiveRecommendation.objects.all()
             if is_global
@@ -77,10 +89,15 @@ class DashboardView(APIView):
                 "diseased_scans": disease_qs.filter(is_healthy=False, is_uncertain=False).count(),
                 "uncertain_scans": disease_qs.filter(is_uncertain=True).count(),
                 "pending_expert_reviews": disease_qs.filter(review_status="pending").count(),
-                "pending_recommendation_approvals": rec_qs.filter(approval_status="pending_approval").count(),
+                "pending_recommendation_approvals": rec_qs.filter(
+                    approval_status="pending_approval"
+                ).count(),
                 "total_yield_predictions": yield_qs.count(),
                 "avg_predicted_yield_kg_ha": round(
-                    float(yield_qs.aggregate(avg=Avg("predicted_yield_kg_per_hectare"))["avg"] or 0.0), 2
+                    float(
+                        yield_qs.aggregate(avg=Avg("predicted_yield_kg_per_hectare"))["avg"] or 0.0
+                    ),
+                    2,
                 ),
                 "unread_notifications": unread_notifications,
             },
@@ -91,12 +108,23 @@ class DashboardView(APIView):
             "weather_summary": weather_summary,
             "recent_diseases": list(
                 disease_qs.values(
-                    "id", "crop_name", "disease_name", "confidence_score", "severity", "review_status", "created_at"
+                    "id",
+                    "crop_name",
+                    "disease_name",
+                    "confidence_score",
+                    "severity",
+                    "review_status",
+                    "created_at",
                 )[:5]
             ),
             "recent_recommendations": list(
                 rec_qs.values(
-                    "id", "crop_name", "disease_name", "source_type", "approval_status", "created_at"
+                    "id",
+                    "crop_name",
+                    "disease_name",
+                    "source_type",
+                    "approval_status",
+                    "created_at",
                 )[:5]
             ),
         }
@@ -112,7 +140,9 @@ class DashboardView(APIView):
         elif user.has_role("research_analyst"):
             payload["research_metrics"] = {
                 "ml_models": get_registry_status(),
-                "reviewed_cases": disease_qs.filter(review_status__in=["validated", "corrected"]).count(),
+                "reviewed_cases": disease_qs.filter(
+                    review_status__in=["validated", "corrected"]
+                ).count(),
             }
 
         return Response(payload)
@@ -137,13 +167,33 @@ class DiseaseReportView(APIView):
 
     def get(self, request):
         user = request.user
-        is_global = user.is_superuser or user.has_role("super_admin") or user.has_perm_code("disease.view_all")
-        qs = DiseasePrediction.objects.all() if is_global else DiseasePrediction.objects.filter(user=user)
+        is_global = (
+            user.is_superuser
+            or user.has_role("super_admin")
+            or user.has_perm_code("disease.view_all")
+        )
+        qs = (
+            DiseasePrediction.objects.all()
+            if is_global
+            else DiseasePrediction.objects.filter(user=user)
+        )
         qs = _apply_common_filters(qs, request)
 
-        summary = list(qs.values("crop_name", "disease_name").annotate(count=Count("id"), avg_conf=Avg("confidence_score")))
+        summary = list(
+            qs.values("crop_name", "disease_name").annotate(
+                count=Count("id"), avg_conf=Avg("confidence_score")
+            )
+        )
         rows = list(
-            qs.values("id", "crop_name", "disease_name", "confidence_score", "severity", "review_status", "created_at")[:100]
+            qs.values(
+                "id",
+                "crop_name",
+                "disease_name",
+                "confidence_score",
+                "severity",
+                "review_status",
+                "created_at",
+            )[:100]
         )
         return Response({"total_records": qs.count(), "summary": summary, "records": rows})
 
@@ -154,8 +204,16 @@ class YieldReportView(APIView):
 
     def get(self, request):
         user = request.user
-        is_global = user.is_superuser or user.has_role("super_admin") or user.has_perm_code("yield.view_all")
-        qs = YieldPrediction.objects.all() if is_global else YieldPrediction.objects.filter(user=user)
+        is_global = (
+            user.is_superuser
+            or user.has_role("super_admin")
+            or user.has_perm_code("yield.view_all")
+        )
+        qs = (
+            YieldPrediction.objects.all()
+            if is_global
+            else YieldPrediction.objects.filter(user=user)
+        )
         qs = _apply_common_filters(qs, request)
 
         by_crop = list(
@@ -184,20 +242,46 @@ class ReportsOverviewView(APIView):
 
     def get(self, request):
         user = request.user
-        is_global = user.is_superuser or user.has_role("super_admin") or user.has_perm_code("farms.view_all")
+        is_global = (
+            user.is_superuser
+            or user.has_role("super_admin")
+            or user.has_perm_code("farms.view_all")
+        )
         farms_qs = Farm.objects.all() if is_global else Farm.objects.filter(owner=user)
-        disease_qs = DiseasePrediction.objects.all() if is_global else DiseasePrediction.objects.filter(user=user)
-        yield_qs = YieldPrediction.objects.all() if is_global else YieldPrediction.objects.filter(user=user)
+        disease_qs = (
+            DiseasePrediction.objects.all()
+            if is_global
+            else DiseasePrediction.objects.filter(user=user)
+        )
+        yield_qs = (
+            YieldPrediction.objects.all()
+            if is_global
+            else YieldPrediction.objects.filter(user=user)
+        )
 
         return Response(
             {
                 "available_reports": [
-                    {"id": "disease", "name": "Disease Detection Report", "count": disease_qs.count()},
-                    {"id": "yield", "name": "Crop Yield Prediction Report", "count": yield_qs.count()},
-                    {"id": "farm", "name": "Farm & Crop Performance Report", "count": farms_qs.count()},
+                    {
+                        "id": "disease",
+                        "name": "Disease Detection Report",
+                        "count": disease_qs.count(),
+                    },
+                    {
+                        "id": "yield",
+                        "name": "Crop Yield Prediction Report",
+                        "count": yield_qs.count(),
+                    },
+                    {
+                        "id": "farm",
+                        "name": "Farm & Crop Performance Report",
+                        "count": farms_qs.count(),
+                    },
                 ],
                 "regional_disease_stats": list(
-                    disease_qs.values("disease_name").annotate(count=Count("id")).order_by("-count")[:10]
+                    disease_qs.values("disease_name")
+                    .annotate(count=Count("id"))
+                    .order_by("-count")[:10]
                 ),
                 "crop_yield_stats": list(
                     yield_qs.values("crop_name")
@@ -223,48 +307,97 @@ class ReportExportView(APIView):
         rows = []
 
         if report_type == "yield":
-            is_global = user.is_superuser or user.has_role("super_admin") or user.has_perm_code("yield.view_all")
-            qs = YieldPrediction.objects.all() if is_global else YieldPrediction.objects.filter(user=user)
+            is_global = (
+                user.is_superuser
+                or user.has_role("super_admin")
+                or user.has_perm_code("yield.view_all")
+            )
+            qs = (
+                YieldPrediction.objects.all()
+                if is_global
+                else YieldPrediction.objects.filter(user=user)
+            )
             qs = _apply_common_filters(qs, request)
-            headers = ["ID", "Crop", "Predicted Yield (kg/ha)", "Expected Total (kg)", "Vs Historical (%)", "Created At"]
+            headers = [
+                "ID",
+                "Crop",
+                "Predicted Yield (kg/ha)",
+                "Expected Total (kg)",
+                "Vs Historical (%)",
+                "Created At",
+            ]
             for item in qs[:500]:
-                rows.append([
-                    str(item.id),
-                    item.crop_name,
-                    f"{item.predicted_yield_kg_per_hectare:.2f}",
-                    f"{item.expected_total_production_kg:.2f}",
-                    f"{item.historical_comparison_pct:.2f}",
-                    item.created_at.strftime("%Y-%m-%d %H:%M"),
-                ])
+                rows.append(
+                    [
+                        str(item.id),
+                        item.crop_name,
+                        f"{item.predicted_yield_kg_per_hectare:.2f}",
+                        f"{item.expected_total_production_kg:.2f}",
+                        f"{item.historical_comparison_pct:.2f}",
+                        item.created_at.strftime("%Y-%m-%d %H:%M"),
+                    ]
+                )
         elif report_type == "farm":
-            is_global = user.is_superuser or user.has_role("super_admin") or user.has_perm_code("farms.view_all")
+            is_global = (
+                user.is_superuser
+                or user.has_role("super_admin")
+                or user.has_perm_code("farms.view_all")
+            )
             qs = Farm.objects.all() if is_global else Farm.objects.filter(owner=user)
-            headers = ["ID", "Farm Name", "Location", "Region", "Total Area", "Unit", "Water Availability"]
+            headers = [
+                "ID",
+                "Farm Name",
+                "Location",
+                "Region",
+                "Total Area",
+                "Unit",
+                "Water Availability",
+            ]
             for item in qs[:500]:
-                rows.append([
-                    str(item.id),
-                    item.name,
-                    item.location_name,
-                    item.region,
-                    str(item.total_area),
-                    item.area_unit,
-                    item.water_availability,
-                ])
+                rows.append(
+                    [
+                        str(item.id),
+                        item.name,
+                        item.location_name,
+                        item.region,
+                        str(item.total_area),
+                        item.area_unit,
+                        item.water_availability,
+                    ]
+                )
         else:
-            is_global = user.is_superuser or user.has_role("super_admin") or user.has_perm_code("disease.view_all")
-            qs = DiseasePrediction.objects.all() if is_global else DiseasePrediction.objects.filter(user=user)
+            is_global = (
+                user.is_superuser
+                or user.has_role("super_admin")
+                or user.has_perm_code("disease.view_all")
+            )
+            qs = (
+                DiseasePrediction.objects.all()
+                if is_global
+                else DiseasePrediction.objects.filter(user=user)
+            )
             qs = _apply_common_filters(qs, request)
-            headers = ["ID", "Crop", "Disease", "Confidence (%)", "Severity", "Review Status", "Created At"]
+            headers = [
+                "ID",
+                "Crop",
+                "Disease",
+                "Confidence (%)",
+                "Severity",
+                "Review Status",
+                "Created At",
+            ]
             for item in qs[:500]:
-                rows.append([
-                    str(item.id),
-                    item.crop_name,
-                    item.disease_name,
-                    f"{item.confidence_score * 100:.1f}",
-                    item.severity,
-                    item.review_status,
-                    item.created_at.strftime("%Y-%m-%d %H:%M"),
-                ])
+                rows.append(
+                    [
+                        str(item.id),
+                        item.crop_name,
+                        item.disease_name,
+                        f"{item.confidence_score * 100:.1f}",
+                        item.severity,
+                        item.review_status,
+                        item.created_at.strftime("%Y-%m-%d %H:%M"),
+                    ]
+                )
 
         if export_format == "pdf":
             buffer = BytesIO()
@@ -286,7 +419,9 @@ class ReportExportView(APIView):
             p.save()
             buffer.seek(0)
             resp = HttpResponse(buffer.getvalue(), content_type="application/pdf")
-            resp["Content-Disposition"] = f'attachment; filename="cropguard-{report_type}-report.pdf"'
+            resp["Content-Disposition"] = (
+                f'attachment; filename="cropguard-{report_type}-report.pdf"'
+            )
             return resp
 
         csv_buf = StringIO()

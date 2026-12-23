@@ -9,7 +9,9 @@ from django.conf import settings
 
 
 def _artifacts_dir() -> Path:
-    return Path(getattr(settings, "ML_ARTIFACTS_DIR", Path(__file__).resolve().parent.parent / "artifacts"))
+    return Path(
+        getattr(settings, "ML_ARTIFACTS_DIR", Path(__file__).resolve().parent.parent / "artifacts")
+    )
 
 
 def get_yield_model_metadata() -> dict | None:
@@ -74,7 +76,10 @@ def predict_yield(payload: dict) -> dict:
         top_idx = importances.argsort()[::-1][:5]
         for idx in top_idx:
             influencing_factors.append(
-                {"feature": str(names[idx]).split("__")[-1], "importance": round(float(importances[idx]), 4)}
+                {
+                    "feature": str(names[idx]).split("__")[-1],
+                    "importance": round(float(importances[idx]), 4),
+                }
             )
 
     delta_vs_hist_pct = ((pred_kg_ha - hist_yield) / hist_yield) * 100.0 if hist_yield > 0 else 0.0

@@ -112,7 +112,9 @@ class DiseasePrediction(SoftDeleteModel):
     is_uncertain = models.BooleanField(default=False, db_index=True)
     confidence_score = models.FloatField(default=0.0)
     severity = models.CharField(max_length=24, default="unknown")
-    status = models.CharField(max_length=24, choices=STATUS_CHOICES, default="completed", db_index=True)
+    status = models.CharField(
+        max_length=24, choices=STATUS_CHOICES, default="completed", db_index=True
+    )
     review_status = models.CharField(
         max_length=24, choices=REVIEW_STATUS_CHOICES, default="pending", db_index=True
     )
@@ -140,7 +142,10 @@ class ExpertReview(TimeStampedModel):
         DiseasePrediction, on_delete=models.CASCADE, related_name="expert_reviews"
     )
     expert = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="expert_reviews"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="expert_reviews",
     )
     is_ai_correct = models.BooleanField(default=True)
     confirmed_disease_name = models.CharField(max_length=120)

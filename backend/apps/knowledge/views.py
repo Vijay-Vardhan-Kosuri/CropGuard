@@ -6,7 +6,9 @@ from .models import FAQItem, KnowledgeArticle
 
 
 class KnowledgeArticleSerializer(serializers.ModelSerializer):
-    author_name = serializers.CharField(source="author.full_name", read_only=True, default="CropGuard Editorial")
+    author_name = serializers.CharField(
+        source="author.full_name", read_only=True, default="CropGuard Editorial"
+    )
 
     class Meta:
         model = KnowledgeArticle
