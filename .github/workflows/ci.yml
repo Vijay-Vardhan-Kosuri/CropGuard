@@ -1,0 +1,72 @@
+name: CropGuard CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend Tests & Migrations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+      - name: Validate Django configuration and migrations
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.testing
+          DJANGO_SECRET_KEY: ci-test-secret-key-not-for-production
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+      - name: Train ML artifacts for test suite
+        working-directory: backend
+        run: python -m ml_pipeline.train_all
+      - name: Run pytest with coverage
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.testing
+          DJANGO_SECRET_KEY: ci-test-secret-key-not-for-production
+        run: pytest --cov=apps --cov=ml_pipeline --cov-report=xml --cov-report=term-missing
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-coverage
+          path: backend/coverage.xml
+
+  frontend:
+    name: Frontend Tests & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci || npm install
+      - name: Typecheck
+        working-directory: frontend
+        run: npm run typecheck
+      - name: Run Vitest suite
+        working-directory: frontend
+        run: npm run test:coverage
+      - name: Build production bundle
+        working-directory: frontend
+        run: npm run build

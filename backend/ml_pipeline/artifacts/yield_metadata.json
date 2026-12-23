@@ -1,0 +1,60 @@
+{
+  "model_name": "CropGuard-Yield-GradientBoostingRegressor",
+  "model_version": "1.0.0",
+  "selected_algorithm": "GradientBoostingRegressor",
+  "trained_at": "2026-12-23T06:36:54.511244+00:00",
+  "supported_crops": [
+    "Rice",
+    "Wheat",
+    "Maize",
+    "Cotton",
+    "Tomato",
+    "Potato",
+    "Chilli",
+    "Groundnut",
+    "Soybean",
+    "Sugarcane"
+  ],
+  "features": [
+    "crop",
+    "soil_type",
+    "irrigation_method",
+    "area_hectares",
+    "rainfall_mm",
+    "temperature_c",
+    "humidity_pct",
+    "nitrogen_ppm",
+    "phosphorus_ppm",
+    "potassium_ppm",
+    "fertilizer_kg_ha",
+    "soil_ph",
+    "historical_yield_kg_ha"
+  ],
+  "metrics": {
+    "mae": 933.58,
+    "mse": 4998327.27,
+    "rmse": 2235.69,
+    "r2": 0.9838
+  },
+  "all_candidate_metrics": {
+    "LinearRegression": {
+      "mae": 2133.41,
+      "mse": 13346172.37,
+      "rmse": 3653.24,
+      "r2": 0.9569
+    },
+    "RandomForestRegressor": {
+      "mae": 1230.49,
+      "mse": 8111841.19,
+      "rmse": 2848.13,
+      "r2": 0.9738
+    },
+    "GradientBoostingRegressor": {
+      "mae": 933.58,
+      "mse": 4998327.27,
+      "rmse": 2235.69,
+      "r2": 0.9838
+    }
+  },
+  "known_limitations": "Yield predictions are statistical estimates based on provided soil, weather, and historical parameters. Extreme weather shocks, pest outbreaks, and local microclimates may cause actual yields to deviate."
+}

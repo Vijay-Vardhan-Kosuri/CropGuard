@@ -1,0 +1,16 @@
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = ["migrations", "ml_pipeline/artifacts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "S"]
+ignore = ["S101", "S105", "S106", "B008"]
+
+[tool.coverage.run]
+source = ["apps", "ml_pipeline"]
+omit = ["*/migrations/*", "*/tests/*", "*/__init__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
