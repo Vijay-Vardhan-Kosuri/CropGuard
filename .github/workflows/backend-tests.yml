@@ -30,5 +30,4 @@ jobs:
         working-directory: backend
         env:
           DJANGO_SETTINGS_MODULE: config.settings.testing
-          DJANGO_SECRET_KEY: ci-matrix-secret-key
         run: pytest --cov=apps --cov=ml_pipeline --cov-report=term-missing

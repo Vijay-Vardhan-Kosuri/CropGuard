@@ -6,8 +6,8 @@ services:
     environment:
       MYSQL_DATABASE: ${DB_NAME:-cropguard}
       MYSQL_USER: ${DB_USER:-cropguard_user}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-cropguard_dev_pass}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-cropguard_root_pass}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     ports:
       - "3306:3306"
     volumes:
